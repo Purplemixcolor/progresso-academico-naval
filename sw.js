@@ -1,9 +1,9 @@
-const CACHE_NAME = "progresso-academico-v22";
+const CACHE_NAME = "progresso-academico-v23";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
-  "./app.js?v=22",
+  "./app.js?v=23",
   "./manifest.webmanifest",
   "./app-icon-192.png",
   "./app-icon-512.png"

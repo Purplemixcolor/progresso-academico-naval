@@ -5,7 +5,7 @@ const DEFAULT_SYNC_CONFIG = {
   anonKey: "sb_publishable_lJpsJu-6vS9t9EW98yYt3g_fncBDMf7",
 };
 
-const CURRICULUM_FIX_VERSION = 4;
+const CURRICULUM_FIX_VERSION = 5;
 const OFFICIAL_OPTATIVE_PERIOD = 9;
 const CURRICULUM_ID_RENAMES = {
   esteme063: "estenv016",
@@ -24,6 +24,56 @@ const CURRICULUM_FIXES = {
   estenv112: { idealPeriod: OFFICIAL_OPTATIVE_PERIOD, prereqs: ["estenv013"] },
   estenv100: { idealPeriod: OFFICIAL_OPTATIVE_PERIOD, prereqs: ["estenv013"] },
 };
+const HISTORY_2026_08_SUBJECT_UPDATES = {
+  estbas001: { status: "done", completedPeriod: 2, grade: 9.5 },
+  estbas002: { status: "done", completedPeriod: 4, grade: 8.75 },
+  estbas003: { status: "done", completedPeriod: 1, grade: 9 },
+  estbas004: { status: "done", completedPeriod: 1, grade: 8 },
+  estbas005: { status: "done", completedPeriod: 1, grade: 8.75 },
+  estbas006: { status: "done", completedPeriod: 1, grade: 6.73 },
+  estbas007: { status: "done", completedPeriod: 1, grade: 9.63 },
+  estbas009: { status: "done", completedPeriod: 5, grade: 7.5 },
+  estbas010: { status: "done", completedPeriod: 2, grade: 9 },
+  estbas011: { status: "done", completedPeriod: 4, grade: 9 },
+  estbas012: { status: "done", completedPeriod: 5, grade: 9.6 },
+  estbas013: { status: "done", completedPeriod: 2, grade: 8 },
+  estbas015: { status: "done", completedPeriod: 4, grade: 7.67 },
+  estbas016: { status: "done", completedPeriod: 3, grade: 6.6 },
+  estbas017: { status: "done", completedPeriod: 4, grade: 9.25 },
+  estbas018: { status: "done", completedPeriod: 4, grade: 8 },
+  estbas020: { status: "doing", completedPeriod: null, grade: null },
+  estbas014: { status: "doing", completedPeriod: null, grade: null },
+  estbas049: { status: "doing", completedPeriod: null, grade: null },
+  esteci002: { status: "done", completedPeriod: 2, grade: 6 },
+  estecp001: { status: "done", completedPeriod: 1, grade: 6.27 },
+  estecp002: { status: "done", completedPeriod: 2, grade: 9.25 },
+  esteel055: { status: "done", completedPeriod: 5, grade: 8.5 },
+  esteme002: { status: "done", completedPeriod: 3, grade: 8 },
+  esteme003: { status: "done", completedPeriod: 4, grade: 7.75 },
+  esteme004: { status: "done", completedPeriod: 3, grade: 7.67 },
+  esteme008: { status: "done", completedPeriod: 4, grade: 7 },
+  esteme018: { status: "done", completedPeriod: 5, grade: 8.2 },
+  estemt010: { status: "done", completedPeriod: 5, grade: 6.8 },
+  estenv001: { status: "done", completedPeriod: 3, grade: 7.8 },
+  estenv002: { status: "done", completedPeriod: 3, grade: 7.6 },
+  estenv003: { status: "pending", completedPeriod: null, grade: null },
+  estenv005: { status: "pending", completedPeriod: null, grade: null },
+  estenv006: { status: "done", completedPeriod: 5, grade: 6.2 },
+  estenv007: { status: "done", completedPeriod: 5, grade: 8.8 },
+  estenv009: { status: "doing", completedPeriod: null, grade: null },
+  estenv011: { status: "doing", completedPeriod: null, grade: null },
+  estenv012: { status: "doing", completedPeriod: null, grade: null },
+  estenv013: { status: "done", completedPeriod: 4, grade: 10 },
+  estenv015: { status: "doing", completedPeriod: null, grade: null },
+  estenv016: { status: "done", completedPeriod: 4, grade: 9.1 },
+  estenv024: { status: "done", completedPeriod: 5, grade: 8.3 },
+  estenv112: { status: "done", completedPeriod: 5, grade: 7.4, credits: 4 },
+  optativa1: { status: "done", completedPeriod: 5, grade: 7.4 },
+  optativa2: { status: "pending", completedPeriod: null, grade: null },
+  optativa3: { status: "pending", completedPeriod: null, grade: null },
+  optativa4: { status: "pending", completedPeriod: null, grade: null },
+};
+const HISTORY_2026_08_SCHEDULE = ["estbas020", "estenv015", "estenv012", "estbas014", "estbas049", "estenv009", "estenv011"];
 const STATUS_RANK = {
   pending: 0,
   planned: 1,
@@ -348,6 +398,28 @@ function loadState() {
   }
 }
 
+function applyHistory202608Update() {
+  state.settings = {
+    ...state.settings,
+    currentPeriod: 6,
+    semesterLabel: "2026/2",
+    requiredCredits: 294,
+  };
+  state.optativeChoices = {
+    ...state.optativeChoices,
+    optativa1: "estenv112",
+  };
+  state.schedule = HISTORY_2026_08_SCHEDULE.map((subjectId) => sch(subjectId));
+  state.termReport = Object.fromEntries(
+    HISTORY_2026_08_SCHEDULE.map((subjectId) => [subjectId, { ap1: "", ap2: "", pf: "", baseAbsences: 0 }])
+  );
+  state.absenceLog = [];
+  state.subjects.forEach((subject) => {
+    const update = HISTORY_2026_08_SUBJECT_UPDATES[subject.id];
+    if (update) Object.assign(subject, update);
+  });
+}
+
 function migrateState({ silent = false, save = true } = {}) {
   let changed = false;
   state.meta ||= {};
@@ -388,6 +460,7 @@ function migrateState({ silent = false, save = true } = {}) {
         Object.assign(chosen, merged);
       }
     });
+    applyHistory202608Update();
     state.meta.curriculumFixVersion = CURRICULUM_FIX_VERSION;
   }
   const cleanedSubjects = state.subjects.map((subject) => {
@@ -582,7 +655,7 @@ function prereqsDone(subject) {
 }
 
 function totalCatalogCredits() {
-  return forecastSubjects().reduce((sum, subject) => sum + Number(subject.credits), 0);
+  return forecastSubjects().reduce((sum, subject) => sum + effectiveCredits(subject), 0);
 }
 
 function openingPeriod(subject, cache = new Map()) {
@@ -636,6 +709,11 @@ function reportNumber(report, field) {
 function chosenOptative(slotId) {
   const chosenId = state.optativeChoices?.[slotId];
   return chosenId ? subjectMap().get(chosenId) : null;
+}
+
+function effectiveCredits(subject) {
+  const chosen = subject.id.startsWith("optativa") ? chosenOptative(subject.id) : null;
+  return Number(chosen?.credits || subject.credits || 0);
 }
 
 function effectivePrereqs(subject) {
@@ -715,12 +793,12 @@ function forecastGraduationPeriod() {
 }
 
 function coefficient() {
-  const graded = state.subjects.filter((subject) => {
+  const graded = forecastSubjects().filter((subject) => {
     const grade = parseDecimal(subject.grade);
     return grade !== "" && grade !== null && Number.isFinite(grade);
   });
-  const credits = graded.reduce((sum, subject) => sum + Number(subject.credits), 0);
-  const weighted = graded.reduce((sum, subject) => sum + parseDecimal(subject.grade) * Number(subject.credits), 0);
+  const credits = graded.reduce((sum, subject) => sum + effectiveCredits(subject), 0);
+  const weighted = graded.reduce((sum, subject) => sum + parseDecimal(subject.grade) * effectiveCredits(subject), 0);
   return {
     value: credits ? weighted / credits : null,
     count: graded.length,
@@ -734,13 +812,13 @@ function render() {
   const trackSubjects = forecastSubjects();
   const doneCredits = trackSubjects
     .filter((subject) => subject.status === "done")
-    .reduce((sum, subject) => sum + Number(subject.credits), 0);
+    .reduce((sum, subject) => sum + effectiveCredits(subject), 0);
   const doingCredits = trackSubjects
     .filter((subject) => subject.status === "doing")
-    .reduce((sum, subject) => sum + Number(subject.credits), 0);
+    .reduce((sum, subject) => sum + effectiveCredits(subject), 0);
   const plannedCredits = trackSubjects
     .filter((subject) => subject.status === "planned")
-    .reduce((sum, subject) => sum + Number(subject.credits), 0);
+    .reduce((sum, subject) => sum + effectiveCredits(subject), 0);
   const remainingCredits = Math.max(0, totalCredits - doneCredits);
   const subjectStats = {
     total: trackSubjects.length,
@@ -1543,6 +1621,7 @@ function importData(event) {
 function resetData() {
   if (!confirm("Restaurar a base e apagar os dados salvos neste navegador?")) return;
   state = structuredClone(defaultState);
+  migrateState({ save: false });
   persist();
   render();
 }
