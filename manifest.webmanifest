@@ -1,10 +1,10 @@
 {
-  "name": "Progresso Acadêmico - Engenharia Naval",
-  "short_name": "Progresso",
+  "name": "Rumo — Progresso Acadêmico",
+  "short_name": "Rumo",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f3f5f2",
-  "theme_color": "#223843",
+  "background_color": "#f6f8fa",
+  "theme_color": "#18374a",
   "icons": [
     {
       "src": "app-icon-192.png",

@@ -867,6 +867,7 @@ function render() {
   renderReport();
   renderGrades();
   if (window.lucide) window.lucide.createIcons();
+  document.dispatchEvent(new Event("academic:render"));
 }
 
 function renderSettings() {
@@ -885,7 +886,7 @@ function renderCompactList(container, subjects, meta) {
   container.innerHTML = subjects
     .slice()
     .sort((a, b) => a.idealPeriod - b.idealPeriod || a.name.localeCompare(b.name))
-    .map((subject) => `<div class="compact-item"><strong>${subject.name}</strong><span>${meta(subject)}</span></div>`)
+    .map((subject) => `<div class="compact-item"><strong>${escapeAttribute(subject.name)}</strong><span>${meta(subject)}</span></div>`)
     .join("");
 }
 
@@ -926,10 +927,10 @@ function renderOptatives() {
             Disciplina cursada
             <select data-optative-slot="${slotId}">
               <option value="">Escolher matéria</option>
-              ${options.map((subject) => `<option value="${subject.id}" ${subject.id === selectedId ? "selected" : ""}>${subject.name}</option>`).join("")}
+              ${options.map((subject) => `<option value="${escapeAttribute(subject.id)}" ${subject.id === selectedId ? "selected" : ""}>${escapeAttribute(subject.name)}</option>`).join("")}
             </select>
           </label>
-          <span>${selected ? `${selected.code} · optativa normalmente do 9º/10º` : "Ainda sem escolha"}</span>
+          <span>${selected ? `${escapeAttribute(selected.code)} · optativa normalmente do 9º/10º` : "Ainda sem escolha"}</span>
           <div class="optative-slot-actions">
             <button class="${slotStatus === "pending" ? "active" : ""}" type="button" data-optative-status="pending">Pendente</button>
             <button class="${slotStatus === "planned" ? "active" : ""}" type="button" data-optative-status="planned">Plano</button>
@@ -1045,11 +1046,11 @@ function renderFlowDetails() {
   const missing = prereqs.filter((subject) => subject.status !== "done");
   els.flowDetails.innerHTML = `
     <div>
-      <h2>${selected.name}</h2>
+      <h2>${escapeAttribute(selected.name)}</h2>
       <span class="status-pill status-${status.key}">${status.label}</span>
     </div>
-    <p class="flow-muted">${selected.code} · ${selected.credits} créditos · ${selected.idealPeriod}º período</p>
-    ${selected.equivalence ? `<p class="flow-muted">Equivalência: ${selected.equivalence}</p>` : ""}
+    <p class="flow-muted">${escapeAttribute(selected.code)} · ${selected.credits} créditos · ${selected.idealPeriod}º período</p>
+    ${selected.equivalence ? `<p class="flow-muted">Equivalência: ${escapeAttribute(selected.equivalence)}</p>` : ""}
     <div>
       <h2>Leitura rápida</h2>
       <div class="flow-path">
@@ -1076,7 +1077,7 @@ function flowDetailsButtons(subjects, emptyText) {
   if (!subjects.length) return `<p class="flow-muted">${emptyText}</p>`;
   return subjects
     .sort((a, b) => a.idealPeriod - b.idealPeriod || a.name.localeCompare(b.name))
-    .map((subject) => `<button type="button" data-flow-jump="${subject.id}">${subject.name}</button>`)
+    .map((subject) => `<button type="button" data-flow-jump="${escapeAttribute(subject.id)}">${escapeAttribute(subject.name)}</button>`)
     .join("");
 }
 
@@ -1092,10 +1093,10 @@ function flowNode(subject) {
   const role = selected ? "Selecionada" : prereq ? "Pré-requisito" : dependent ? "Próxima" : isLate(subject) ? "Atrasada" : status.label;
   const badge = subject.prereqs.length ? `${blockedCount}/${subject.prereqs.length} faltando` : "sem requisito";
   return `
-    <article class="flow-node status-${status.key}${late}${selected}${prereq}${dependent}${unrelated}" data-flow-id="${subject.id}" title="${subject.name}">
+    <article class="flow-node status-${status.key}${late}${selected}${prereq}${dependent}${unrelated}" data-flow-id="${escapeAttribute(subject.id)}" title="${escapeAttribute(subject.name)}">
       <em>${role}</em>
-      <strong>${subject.name}</strong>
-      <span>${subject.code} · ${subject.credits} cr</span>
+      <strong>${escapeAttribute(subject.name)}</strong>
+      <span>${escapeAttribute(subject.code)} · ${subject.credits} cr</span>
       <small>${badge}</small>
     </article>
   `;
@@ -1109,14 +1110,14 @@ function subjectCard(subject, byId) {
   const lateText = isLate(subject) ? `<span>Atrasada desde o ${subject.idealPeriod}º período</span>` : "";
   const parsedGrade = parseDecimal(subject.grade);
   const gradeText = parsedGrade !== null && parsedGrade !== "" && Number.isFinite(parsedGrade) ? `<span>Nota: ${parsedGrade.toFixed(2)}</span>` : "";
-  const equivalenceText = subject.equivalence ? `<span>Equivalência: ${subject.equivalence}</span>` : "";
+  const equivalenceText = subject.equivalence ? `<span>Equivalência: ${escapeAttribute(subject.equivalence)}</span>` : "";
 
   return `
-    <article class="subject-card" data-id="${subject.id}">
+    <article class="subject-card" data-id="${escapeAttribute(subject.id)}">
       <header>
         <div>
-          <h3 class="subject-title">${subject.name}</h3>
-          <span class="subject-code">${subject.code}</span>
+          <h3 class="subject-title">${escapeAttribute(subject.name)}</h3>
+          <span class="subject-code">${escapeAttribute(subject.code)}</span>
         </div>
         <span class="status-pill status-${status.key}">${status.label}</span>
       </header>
@@ -1153,14 +1154,14 @@ function renderSchedule() {
     .map((item) => {
       const subject = byId.get(item.subjectId);
       return `
-        <article class="schedule-card" data-subject-id="${item.subjectId}">
-          <strong>${subject.name}</strong>
-          <span>${subject.code} · ${state.settings.semesterLabel}</span>
+        <article class="schedule-card" data-subject-id="${escapeAttribute(item.subjectId)}">
+          <strong>${escapeAttribute(subject.name)}</strong>
+          <span>${escapeAttribute(subject.code)} · ${state.settings.semesterLabel}</span>
           <div class="schedule-fields">
-            <label>Dia(s)<input data-field="days" value="${item.days || ""}" placeholder="Ex.: seg/qua" /></label>
-            <label>Horário<input data-field="time" value="${item.time || ""}" placeholder="Ex.: 13:00-14:40" /></label>
-            <label>Sala<input data-field="room" value="${item.room || ""}" placeholder="Ex.: C23" /></label>
-            <label>Obs.<input data-field="note" value="${item.note || ""}" /></label>
+            <label>Dia(s)<input data-field="days" value="${escapeAttribute(item.days || "")}" placeholder="Ex.: seg/qua" /></label>
+            <label>Horário<input data-field="time" value="${escapeAttribute(item.time || "")}" placeholder="Ex.: 13:00-14:40" /></label>
+            <label>Sala<input data-field="room" value="${escapeAttribute(item.room || "")}" placeholder="Ex.: C23" /></label>
+            <label>Obs.<input data-field="note" value="${escapeAttribute(item.note || "")}" /></label>
           </div>
         </article>
       `;
@@ -1200,10 +1201,10 @@ function plannerItem(subject, action) {
   const buttonText = action === "add-plan" ? "Planejar" : "Remover";
   const buttonClass = action === "add-plan" ? "secondary-button" : "ghost-danger";
   return `
-    <article class="planner-item" data-subject-id="${subject.id}">
+    <article class="planner-item" data-subject-id="${escapeAttribute(subject.id)}">
       <div>
-        <strong>${subject.name}</strong>
-        <span>${subject.code} · ${subject.credits} cr · ideal ${subject.idealPeriod}º</span>
+        <strong>${escapeAttribute(subject.name)}</strong>
+        <span>${escapeAttribute(subject.code)} · ${subject.credits} cr · ideal ${subject.idealPeriod}º</span>
       </div>
       <button class="${buttonClass}" type="button" data-planner-action="${action}">${buttonText}</button>
     </article>
@@ -1310,7 +1311,7 @@ function isReportApproved(subject) {
 function renderReport() {
   const subjects = termSubjects();
   subjects.forEach((subject) => reportFor(subject.id));
-  els.absenceSubject.innerHTML = subjects.map((subject) => `<option value="${subject.id}">${subject.name}</option>`).join("");
+  els.absenceSubject.innerHTML = subjects.map((subject) => `<option value="${escapeAttribute(subject.id)}">${escapeAttribute(subject.name)}</option>`).join("");
 
   const rows = subjects.map((subject) => {
     const report = reportFor(subject.id);
@@ -1336,10 +1337,10 @@ function renderReport() {
       const pfUnlocked = !isWithdrawn && isFinalExamUnlocked(report);
       const disabled = isWithdrawn ? "disabled" : "";
       return `
-        <tr data-report-subject="${subject.id}" class="${isWithdrawn ? "report-row-resting" : ""}">
-          <td>${subject.code}</td>
+        <tr data-report-subject="${escapeAttribute(subject.id)}" class="${isWithdrawn ? "report-row-resting" : ""}">
+          <td>${escapeAttribute(subject.code)}</td>
           <td>
-            <strong>${subject.name}</strong>
+            <strong>${escapeAttribute(subject.name)}</strong>
             ${isWithdrawn ? `<span class="resting-note">Em repouso por desistência${report.withdrawalReason ? `: ${escapeAttribute(report.withdrawalReason)}` : ""}</span>` : ""}
             <div class="report-rest-controls">
               <label class="resting-toggle">
@@ -1356,7 +1357,7 @@ function renderReport() {
           <td>${isWithdrawn ? "-" : `${freq.toFixed(1)}%`}</td>
           <td>${situation}</td>
           <td>
-            <button class="icon-button danger report-remove-button" type="button" data-remove-report-subject="${subject.id}" title="Remover do boletim">
+            <button class="icon-button danger report-remove-button" type="button" data-remove-report-subject="${escapeAttribute(subject.id)}" title="Remover do boletim">
               <i data-lucide="x"></i>
             </button>
           </td>
@@ -1373,13 +1374,13 @@ function renderReport() {
         .map((entry) => {
           const subject = subjectMap().get(entry.subjectId);
           return `
-            <article class="absence-item" data-absence-id="${entry.id}">
+            <article class="absence-item" data-absence-id="${escapeAttribute(entry.id)}">
               <div>
-                <strong>${subject?.name || "Disciplina removida"}</strong>
+                <strong>${escapeAttribute(subject?.name || "Disciplina removida")}</strong>
                 <span>${new Date(`${entry.date}T00:00:00`).toLocaleDateString("pt-BR")} · ${entry.classes} aula(s)</span>
-                ${entry.note ? `<span>${entry.note}</span>` : ""}
+                ${entry.note ? `<span>${escapeAttribute(entry.note)}</span>` : ""}
               </div>
-              <button class="icon-button danger" type="button" data-remove-absence="${entry.id}" title="Remover falta">
+              <button class="icon-button danger" type="button" data-remove-absence="${escapeAttribute(entry.id)}" title="Remover falta">
                 <i data-lucide="trash-2"></i>
               </button>
             </article>
@@ -1401,11 +1402,11 @@ function renderGrades() {
     .map((subject) => {
       const status = statusFor(subject);
       return `
-        <tr data-subject-id="${subject.id}">
-          <td><strong>${subject.name}</strong><br><span class="subject-code">${subject.code}</span></td>
+        <tr data-subject-id="${escapeAttribute(subject.id)}">
+          <td><strong>${escapeAttribute(subject.name)}</strong><br><span class="subject-code">${escapeAttribute(subject.code)}</span></td>
           <td><span class="status-pill status-${status.key}">${status.label}</span></td>
           <td>${subject.credits}</td>
-          <td><input class="grade-input" type="text" inputmode="decimal" value="${subject.grade ?? ""}" placeholder="0-10" /></td>
+          <td><input class="grade-input" type="text" inputmode="decimal" value="${escapeAttribute(subject.grade ?? "")}" placeholder="0-10" /></td>
         </tr>
       `;
     })
@@ -1599,6 +1600,20 @@ function exportData() {
   URL.revokeObjectURL(url);
 }
 
+function validateImport(data) {
+  if (!data || typeof data !== "object" || !data.settings || !Array.isArray(data.subjects) || data.subjects.length > 1000) throw new Error("Formato inválido");
+  const ids = new Set();
+  for (const subject of data.subjects) {
+    if (!subject || typeof subject.id !== "string" || !/^[a-zA-Z0-9_-]{1,100}$/.test(subject.id) || ids.has(subject.id) || typeof subject.name !== "string" || subject.name.length > 300 || typeof subject.code !== "string" || !Number.isFinite(subject.credits) || subject.credits < 1 || subject.credits > 100 || !Number.isInteger(subject.idealPeriod) || subject.idealPeriod < 1 || subject.idealPeriod > 30 || !["pending","planned","doing","done"].includes(subject.status) || !Array.isArray(subject.prereqs)) throw new Error("Disciplina inválida");
+    ids.add(subject.id);
+  }
+  for (const subject of data.subjects) if (subject.prereqs.some(id => !ids.has(id) || id === subject.id)) throw new Error("Pré-requisito inválido");
+  const visiting = new Set(), visited = new Set(), byId = new Map(data.subjects.map(s=>[s.id,s]));
+  function visit(id) { if (visiting.has(id)) throw new Error("Ciclo de pré-requisitos"); if (visited.has(id)) return; visiting.add(id); byId.get(id).prereqs.forEach(visit); visiting.delete(id); visited.add(id); }
+  data.subjects.forEach(s=>visit(s.id));
+  if (data.tasks !== undefined && (!Array.isArray(data.tasks) || data.tasks.length > 10000 || data.tasks.some(t=>!t || typeof t.id !== "string" || typeof t.title !== "string" || t.title.length > 500 || (t.due && !/^\d{4}-\d{2}-\d{2}$/.test(t.due))))) throw new Error("Entregas inválidas");
+}
+
 function importData(event) {
   const file = event.target.files?.[0];
   if (!file) return;
@@ -1606,7 +1621,7 @@ function importData(event) {
   reader.onload = () => {
     try {
       const parsed = JSON.parse(reader.result);
-      if (!parsed.settings || !Array.isArray(parsed.subjects)) throw new Error("Formato inválido");
+      validateImport(parsed);
       state = parsed;
       migrateState();
       render();
