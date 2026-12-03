@@ -1,5 +1,5 @@
-const CACHE_NAME = 'rumo-static-v24';
-const SHELL = ['./','./index.html','./styles.css','./rumo.css','./app.js?v=24','./rumo.js?v=24','./manifest.webmanifest','./app-icon-192.png','./app-icon-512.png'];
+const CACHE_NAME = 'rumo-static-v25';
+const SHELL = ['./','./index.html','./styles.css','./lucide.min.js','./supabase.min.js','./rumo.css?v=25','./design.js?v=25','./app.js?v=25','./rumo.js?v=25','./manifest.webmanifest','./app-icon-192.png','./app-icon-512.png'];
 self.addEventListener('install', event => {event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(SHELL)));self.skipWaiting();});
 self.addEventListener('activate', event => {event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('progresso-academico-')||key.startsWith('rumo-static-')&&key!==CACHE_NAME).map(key=>caches.delete(key)))));self.clients.claim();});
 self.addEventListener('fetch', event => {
